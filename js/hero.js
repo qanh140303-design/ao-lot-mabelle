@@ -51,7 +51,7 @@ void main(){
   const K = DS.map(() => ({ a: null, b: null, t: 1, lan: 0 })), mau = { n: null, s: null };
   const nap = async (i, url) => { const k = K[i], lan = ++k.lan, im = new Image(); im.src = url; await im.decode(); if (lan !== k.lan) return; if (!k.a) { k.a = dan(im); return; } if (k.b) { gl.deleteTexture(k.a); k.a = k.b; } k.b = dan(im); k.t = 0; };
 
-  let W = 1, H = 1, tl = Math.min(devicePixelRatio || 1, 2), cham = 0, dem = 0, cam = null;
+  let W = 1, H = 1, tl = Math.min(devicePixelRatio || 1, 2), cam = null;
   const co = () => { W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.round(W * tl); cv.height = Math.round(H * tl); cam = null; };
   /* máy quay: cạnh đáy áo đứng trước nằm đúng chỗ (dayY, tính từ mép trên của khung), áo cao caoAo điểm ảnh */
   const datMay = (dayY, caoAo) => {
@@ -62,7 +62,6 @@ void main(){
 
   const ve = ({ goc, toc, t, dt, nen: cN, san: cS, dayY, caoAo, it }) => {
     if (cv.clientWidth !== W || cv.clientHeight !== H) co(); if (!cam) datMay(dayY, caoAo);
-    if (dt) { cham += dt; if (++dem === 40) { if (cham / dem > 24 && tl > 1) { tl = Math.max(1, tl - .5); co(); datMay(dayY, caoAo); } dem = cham = 0; } }   // máy yếu thì tự giảm độ nét
     const tN = hex(cN), tS = hex(cS), kk = it || !mau.n ? 1 : 1 - Math.exp(-dt / 190); mau.n = mau.n ? mau.n.map((v, i) => v + (tN[i] - v) * kk) : tN; mau.s = mau.s ? mau.s.map((v, i) => v + (tS[i] - v) * kk) : tS;
     const D = DS.map((_, i) => { let d = ((i - goc) % N + N) % N; if (d > N / 2) d -= N; const g = d * TAU / N, gan = Math.max(0, 1 - Math.abs(d)); return { i, x: Math.sin(g) * R, z: Math.cos(g) * R, y: Math.sin(g) * .62 + (it ? 0 : Math.sin(t / 1700 + i * 1.3) * .13 * (.35 + .65 * gan)) - toc * .16 * gan, g }; });
     gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
@@ -72,5 +71,7 @@ void main(){
     S.forEach((d) => motAo(d, .2)); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); S.forEach((d) => { gl.clear(gl.DEPTH_BUFFER_BIT); motAo(d, 0); });
     K.forEach((k) => { if (k.b) { k.t = it ? 1 : Math.min(1, k.t + dt / 320); if (k.t >= 1) { gl.deleteTexture(k.a); k.a = k.b; k.b = null; } } });
   };
-  co(); return { ve, nap, lai: () => { cam = null; }, du: () => K.every((k) => k.a) };
+  /* Chọn độ nét một lần, trước khi hiện. Không dựa vào số hình mỗi giây: iPhone tiết kiệm pin luôn chạy 30 hình/giây dù máy khoẻ */
+  const thu = (ve1) => { const m = new Uint8Array(4), do1 = () => { const a = performance.now(); ve1(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, m); return performance.now() - a; }; do1(); if (Math.min(do1(), do1()) > 26 && tl > 1.4) { tl = 1.4; co(); ve1(); } };
+  co(); return { ve, nap, thu, lai: () => { cam = null; }, du: () => K.every((k) => k.a) };
 };

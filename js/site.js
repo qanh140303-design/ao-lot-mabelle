@@ -14,7 +14,7 @@
     if (i !== cu) {
       cu = i; $$('.lop > article').forEach((e, k) => { e.classList.toggle('hien', k === i); e.inert = k !== i; }); $$('#mota article').forEach((e, k) => e.classList.toggle('hien', k === i));
       $$('.dm').forEach((g) => { g.innerHTML = a.mau.map((x, k) => `<button type="button" data-c="${k}"><i style="--m:${x[2]}"></i>${x[1]}</button>`).join(''); }); $$('.ds').forEach((g) => { g.innerHTML = a.size.map((s) => `<button type="button" data-s="${s}" aria-label="Size ${s}">${s}</button>`).join(''); });
-      $$('[data-ten]').forEach((e) => { e.textContent = a.ten; }); $('[data-ghi]').hidden = !a.ghiMau; $('[data-phi]').textContent = a.ghiMau ? 'Chưa gồm phí giao. Ghi màu vào ghi chú khi đặt.' : 'Chưa gồm phí giao. Công dụng theo nhà sản xuất.';
+      $$('[data-ten]').forEach((e) => { e.textContent = a.ten; }); $('#tu-van form').dataset.sp = a.id; $('[data-ghi]').hidden = !a.ghiMau; $('[data-phi]').textContent = a.ghiMau ? 'Chưa gồm phí giao. Ghi màu vào ghi chú khi đặt.' : 'Chưa gồm phí giao. Công dụng theo nhà sản xuất.';
     }
     $$('[data-i]').forEach((e) => { if (!e.dataset.len) e.setAttribute('aria-pressed', +e.dataset.i === i); }); $$('[data-c]').forEach((e) => e.setAttribute('aria-pressed', +e.dataset.c === a.c)); $$('[data-s]').forEach((e) => e.setAttribute('aria-pressed', +e.dataset.s === size)); $$('[data-chon]').forEach((e) => e.setAttribute('aria-pressed', e.dataset.chon === `${i},${size}`));
     $('[data-sl]').textContent = sl; $('[data-tong]').textContent = tien(a.gia * sl); $('[data-gia]').textContent = tien(a.gia);
@@ -37,7 +37,7 @@
   tu.addEventListener('pointermove', (e) => { if (!keo || e.pointerId !== keo.id) return; const dx = e.clientX - keo.x; if (!keo.g) { if (Math.abs(dx) < 7 || Math.abs(dx) < Math.abs(e.clientY - keo.y)) return; keo.g = true; keo.x = e.clientX; keo.d = goc; tu.setPointerCapture(e.pointerId); return; } keo.v.push([performance.now(), e.clientX]); if (keo.v.length > 5) keo.v.shift(); dich = keo.d - dx / rong(); if (chi() !== cu) hien(); });
   const tha = (e) => { if (!keo || e.pointerId !== keo.id) return; const k = keo; keo = null; if (!k.g) return; const a = k.v[0], b = k.v[k.v.length - 1], vx = a && b && b[0] > a[0] && performance.now() - b[0] < 90 ? (b[1] - a[1]) / (b[0] - a[0]) : 0, g = Math.round(k.d); let d = Math.round(dich - vx * 190 / rong()); if (d === g && Math.abs(vx) > .3) d = g - Math.sign(vx); dich = Math.min(g + 2, Math.max(g - 2, d)); if (it) goc = dich; nghi(); hien(); };
   tu.addEventListener('pointerup', tha); tu.addEventListener('pointercancel', tha);
-  document.addEventListener('keydown', (e) => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k && thayBan && !e.target.closest('#mua, #size')) toi(mod(Math.round(dich) + k)); });
+  document.addEventListener('keydown', (e) => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k && thayBan && !e.target.closest('#mua, #size, #tu-van')) toi(mod(Math.round(dich) + k)); });
 
   /* ---------- Khung hình ---------- */
   let truoc = 0; const khung = (t) => {
@@ -52,7 +52,7 @@
 
   /* ---------- 3D: hiện khi đủ năm áo; hỏng ở bước nào cũng quay về ảnh phẳng ---------- */
   const tat3 = (e) => { console.warn('Dùng ảnh phẳng thay bàn xoay 3D', e || ''); goc3.classList.remove('co-3d'); canh = null; };
-  try { canh = window.MBcanh($('#c3'), A); if (canh) { $('#c3').addEventListener('webglcontextlost', (e) => { e.preventDefault(); tat3(); }); Promise.all(A.map((a, i) => canh.nap(i, anh(a)))).then(() => { if (!canh) return; canh.ve(trang(performance.now(), 0)); goc3.classList.add('co-3d'); }).catch(tat3); new ResizeObserver(() => canh && canh.lai()).observe($('.tren')); } } catch (e) { tat3(e); }
+  try { canh = window.MBcanh($('#c3'), A); if (canh) { $('#c3').addEventListener('webglcontextlost', (e) => { e.preventDefault(); tat3(); }); Promise.all(A.map((a, i) => canh.nap(i, anh(a)))).then(() => { if (!canh) return; canh.thu(() => canh.ve(trang(performance.now(), 0))); goc3.classList.add('co-3d'); }).catch(tat3); new ResizeObserver(() => canh && canh.lai()).observe($('.tren')); } } catch (e) { tat3(e); }
 
   /* ---------- Mua: trên polome.vn thì cho đúng mẫu, màu, size vào giỏ rồi mở giỏ; nơi khác thì mở trang sản phẩm ---------- */
   document.addEventListener('click', (e) => {
@@ -61,6 +61,6 @@
   });
 
   /* thanh mua dính: ẩn khi đã thấy nút mua khác */
-  const dinh = $('#dinh'), thay = new Map(), q = new IntersectionObserver((L) => { L.forEach((x) => thay.set(x.target, x.isIntersecting)); const len = ![...thay.values()].some(Boolean); dinh.classList.toggle('len', len); dinh.inert = !len; }); [tu, $('#mua'), $('.chan')].forEach((e) => q.observe(e));
+  const dinh = $('#dinh'), thay = new Map(), q = new IntersectionObserver((L) => { L.forEach((x) => thay.set(x.target, x.isIntersecting)); const len = ![...thay.values()].some(Boolean); dinh.classList.toggle('len', len); dinh.inert = !len; }); [tu, $('#mua'), $('#tu-van'), $('.chan')].forEach((e) => q.observe(e));
   nut(); hien(); phang(); requestAnimationFrame(khung);
 })();
