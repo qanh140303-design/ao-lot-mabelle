@@ -70,6 +70,6 @@ Sửa file CSS hoặc JS xong, tăng số `?v=` của file đó trong `index.htm
 
 - Thông tin lấy từ năm trang sản phẩm trên polome.vn, đọc ngày 08/12/2026. Công dụng ghi theo nhà sản xuất.
 - Trang ghi mẫu 5997 đã kiểm định Formaldehyde và amin thơm (VNTEST), theo trang sản phẩm. Nên giữ sẵn giấy kiểm định.
-- **Lời khách** chép từ mục "Nhận xét từ khách hàng" trên imbmabelle.com (trang của hãng, đọc 08/12/2026), nói về đồ lót MB Mabelle nói chung, không riêng năm mẫu này. Trang ghi rõ nguồn. Đánh giá trên Polome tự thêm vào đầu khi có. Không thêm đánh giá tự viết.
+- **Lời khách** chép từ mục "Nhận xét từ khách hàng" trên imbmabelle.com (trang của hãng, đọc 08/12/2026), nói về đồ lót MB Mabelle nói chung, không riêng năm mẫu này. Trang ghi là nhận xét về MaBelle nói chung, đừng bỏ câu đó. Đánh giá trên Polome tự thêm vào đầu khi có. Không thêm đánh giá tự viết.
 - Áo trên bàn xoay cắt từ ảnh sản phẩm. Những màu chưa có ảnh chụp thẳng được chỉnh từ màu khác của cùng mẫu: 5992 Đen, Kem; 5997 Đen, Đỏ, Trắng, Đá; 5038 Đen, Da; 5192 Da đậm, Da hồng.
 - Font Philosopher và Nunito dùng giấy phép SIL Open Font License 1.1.
